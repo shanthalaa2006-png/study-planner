@@ -2,23 +2,31 @@
 <html>
 <head>
   <title>Study Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <h1>Student Study Planner</h1>
+  <div class="container">
+    <h1>📚 Student Study Planner</h1>
+    <p class="subtitle">Plan your study tasks and stay on track.</p>
 
-  <form action="/add" method="POST">
-    <input type="text" name="task" placeholder="Add a task" required>
-    <button type="submit">Add</button>
-  </form>
+    <form action="/add" method="POST" class="add-form">
+      <input type="text" name="task" placeholder="Add a new task..." required>
+      <button type="submit">Add</button>
+    </form>
 
-  <ul>
-    {% for t in tasks %}
-      <li>
-        <span {% if t.done %}style="text-decoration: line-through;"{% endif %}>{{ t.title }}</span>
-        <a href="/done/{{ t.id }}">{{ "Undo" if t.done else "Done" }}</a>
-        <a href="/delete/{{ t.id }}">Delete</a>
+    <ul class="task-list">
+      {% for t in tasks %}
+      <li class="task {% if t.done %}done{% endif %}">
+        <span class="title">{{ t.title }}</span>
+        <span class="actions">
+          <a class="btn done-btn" href="/done/{{ t.id }}">{{ "Undo" if t.done else "Done" }}</a>
+          <a class="btn delete-btn" href="/delete/{{ t.id }}">Delete</a>
+        </span>
       </li>
-    {% endfor %}
-  </ul>
+      {% else %}
+      <li class="empty">No tasks yet. Add your first one above!</li>
+      {% endfor %}
+    </ul>
+  </div>
 </body>
 </html>
