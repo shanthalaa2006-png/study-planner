@@ -11,13 +11,25 @@
 
     <form action="/add" method="POST" class="add-form">
       <input type="text" name="task" placeholder="Add a new task..." required>
+      <select name="priority">
+        <option>High</option>
+        <option selected>Medium</option>
+        <option>Low</option>
+      </select>
+      <input type="date" name="due_date">
       <button type="submit">Add</button>
     </form>
 
     <ul class="task-list">
       {% for t in tasks %}
-      <li class="task {% if t.done %}done{% endif %}">
-        <span class="title">{{ t.title }}</span>
+      <li class="task {% if t.done %}done{% endif %} {% if t.due_date and t.due_date < today and not t.done %}overdue{% endif %}">
+        <div>
+          <span class="title">{{ t.title }}</span>
+          <div class="meta">
+            <span class="badge {{ t.priority|lower }}">{{ t.priority }}</span>
+            {% if t.due_date %}<span class="due">Due: {{ t.due_date }}</span>{% endif %}
+          </div>
+        </div>
         <span class="actions">
           <a class="btn done-btn" href="/done/{{ t.id }}">{{ "Undo" if t.done else "Done" }}</a>
           <a class="btn delete-btn" href="/delete/{{ t.id }}">Delete</a>
