@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Marks - Study Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span>👋 Hi, {{ username }}</span>
+      <span>
+        <a class="btn done-btn" href="/">Tasks</a>
+        <a class="btn done-btn" href="/attendance">Attendance</a>
+        <a class="btn delete-btn" href="/logout">Logout</a>
+      </span>
+    </div>
+
+    <h1>📝 Marks Tracker</h1>
+    <p class="subtitle">Track your exam marks and see your percentage.</p>
+
+    {% if has_marks %}
+    <div class="overall">
+      <div>Overall percentage</div>
+      <div class="big">{{ overall }}%</div>
+    </div>
+    {% endif %}
+
+    <form action="/marks/add" method="POST" class="add-form marks-form">
+      <input type="text" name="subject" placeholder="Subject (e.g. DBMS)" required>
+      <input type="text" name="exam" placeholder="Exam (e.g. IA-1)" required>
+      <input type="number" name="scored" placeholder="Scored" step="0.5" min="0" required>
+      <input type="number" name="max_marks" placeholder="Out of" step="0.5" min="1" required>
+      <button type="submit">Add</button>
+    </form>
+
+    {% for s in subjects %}
+    <div class="subject">
+      <div class="subject-head">
+        <strong>{{ s.name }}</strong>
+        <span class="percent {% if s.percent < 50 %}low{% else %}ok{% endif %}">{{ s.percent }}%</span>
+      </div>
+      <div class="bar"><div class="fill {% if s.percent < 50 %}low{% else %}ok{% endif %}" style="width: {{ s.percent }}%"></div></div>
+      {% for e in s.entries %}
+      <div class="entry">
+        <span>{{ e.exam }}</span>
+        <span>{{ "%g"|format(e.scored) }} / {{ "%g"|format(e.max) }} ({{ e.percent }}%)
+          <a class="btn delete-btn" href="/marks/delete/{{ e.id }}">✕</a>
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No marks yet. Add your first exam above!</p>
+    {% endfor %}
+  </div>
+</body>
+</html>

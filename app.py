@@ -230,5 +230,96 @@ def delete_subject(subject_id):
     conn.close()
     return redirect("/attendance")
 
+def init_marks():
+    conn = get_db()
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS marks ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "user_id INTEGER NOT NULL, "
+        "subject TEXT NOT NULL, "
+        "exam TEXT NOT NULL, "
+        "scored REAL NOT NULL, "
+        "max_marks REAL NOT NULL)"
+    )
+    conn.commit()
+    conn.close()
+
+init_marks()
+
+@app.route("/marks")
+@login_required
+def marks():
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM marks WHERE user_id = ? ORDER BY subject, id",
+        (session["user_id"],),
+    ).fetchall()
+    conn.close()
+
+    groups = {}
+    total_scored = 0
+    total_max = 0
+    for r in rows:
+        g = groups.setdefault(
+            r["subject"],
+            {"name": r["subject"], "entries": [], "scored": 0, "max": 0},
+        )
+        pct = round(r["scored"] * 100 / r["max_marks"], 1) if r["max_marks"] else 0
+        g["entries"].append({
+            "id": r["id"], "exam": r["exam"],
+            "scored": r["scored"], "max": r["max_marks"], "percent": pct,
+        })
+        g["scored"] += r["scored"]
+        g["max"] += r["max_marks"]
+        total_scored += r["scored"]
+        total_max += r["max_marks"]
+
+    subjects = []
+    for g in groups.values():
+        g["percent"] = round(g["scored"] * 100 / g["max"], 1) if g["max"] else 0
+        subjects.append(g)
+
+    overall = round(total_scored * 100 / total_max, 1) if total_max else 0
+    return render_template(
+        "marks.html",
+        subjects=subjects,
+        overall=overall,
+        has_marks=bool(rows),
+        username=session["username"],
+    )
+
+@app.route("/marks/add", methods=["POST"])
+@login_required
+def add_mark():
+    subject = request.form["subject"].strip()
+    exam = request.form["exam"].strip()
+    try:
+        scored = float(request.form["scored"])
+        max_marks = float(request.form["max_marks"])
+    except ValueError:
+        return redirect("/marks")
+    if subject and exam and max_marks > 0 and 0 <= scored <= max_marks:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO marks (user_id, subject, exam, scored, max_marks) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (session["user_id"], subject, exam, scored, max_marks),
+        )
+        conn.commit()
+        conn.close()
+    return redirect("/marks")
+
+@app.route("/marks/delete/<int:mark_id>")
+@login_required
+def delete_mark(mark_id):
+    conn = get_db()
+    conn.execute(
+        "DELETE FROM marks WHERE id = ? AND user_id = ?",
+        (mark_id, session["user_id"]),
+    )
+    conn.commit()
+    conn.close()
+    return redirect("/marks")
+
 if __name__ == "__main__":
     app.run(debug=True)

@@ -227,3 +227,30 @@ h1 {
 .subject-actions .btn { margin-left: 0; margin-right: 6px; }
 
 .absent-btn { background: #fef3c7; color: #92400e; }
+.overall {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: white;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  margin: 15px 0;
+}
+
+.overall .big {
+  font-size: 36px;
+  font-weight: bold;
+}
+
+.marks-form input {
+  flex: 1;
+  min-width: 110px;
+}
+
+.entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid #e5e7eb;
+  font-size: 15px;
+}
