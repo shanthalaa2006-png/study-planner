@@ -194,3 +194,36 @@ h1 {
   margin-top: 20px;
   color: #6b7280;
 }
+.subject {
+  background: #f9fafb;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.subject-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+}
+
+.percent.ok { color: #16a34a; font-weight: bold; }
+.percent.low { color: #dc2626; font-weight: bold; }
+
+.bar {
+  background: #e5e7eb;
+  border-radius: 8px;
+  height: 10px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+
+.fill { height: 100%; border-radius: 8px; }
+.fill.ok { background: #16a34a; }
+.fill.low { background: #dc2626; }
+
+.subject-actions { margin-top: 12px; }
+.subject-actions .btn { margin-left: 0; margin-right: 6px; }
+
+.absent-btn { background: #fef3c7; color: #92400e; }

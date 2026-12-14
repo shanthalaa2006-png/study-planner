@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Attendance - Study Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span>👋 Hi, {{ username }}</span>
+      <span>
+        <a class="btn done-btn" href="/">Tasks</a>
+        <a class="btn delete-btn" href="/logout">Logout</a>
+      </span>
+    </div>
+
+    <h1>🗓️ Attendance Tracker</h1>
+    <p class="subtitle">Keep your attendance above 75%.</p>
+
+    <form action="/attendance/add" method="POST" class="add-form">
+      <input type="text" name="name" placeholder="Add a subject (e.g. DBMS)" required>
+      <button type="submit">Add</button>
+    </form>
+
+    {% for s in subjects %}
+    <div class="subject">
+      <div class="subject-head">
+        <strong>{{ s.name }}</strong>
+        <span class="percent {% if s.total and s.percent < 75 %}low{% else %}ok{% endif %}">{{ s.percent }}%</span>
+      </div>
+      <div class="bar"><div class="fill {% if s.total and s.percent < 75 %}low{% else %}ok{% endif %}" style="width: {{ s.percent }}%"></div></div>
+      <div class="meta">
+        {{ s.attended }} attended out of {{ s.total }} classes
+        {% if s.total == 0 %}
+          · No classes marked yet
+        {% elif s.percent < 75 %}
+          · Attend the next <b>{{ s.need }}</b> classes to reach 75%
+        {% else %}
+          · You can skip <b>{{ s.can_skip }}</b> more and stay above 75%
+        {% endif %}
+      </div>
+      <div class="subject-actions">
+        <a class="btn done-btn" href="/attendance/mark/{{ s.id }}/present">Present</a>
+        <a class="btn absent-btn" href="/attendance/mark/{{ s.id }}/absent">Absent</a>
+        <a class="btn delete-btn" href="/attendance/delete/{{ s.id }}">Delete</a>
+      </div>
+    </div>
+    {% else %}
+    <p class="empty">No subjects yet. Add your first one above!</p>
+    {% endfor %}
+  </div>
+</body>
+</html>

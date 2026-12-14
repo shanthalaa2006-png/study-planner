@@ -146,5 +146,89 @@ def delete(task_id):
     conn.close()
     return redirect("/")
 
+import math
+
+def init_attendance():
+    conn = get_db()
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS subjects ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "user_id INTEGER NOT NULL, "
+        "name TEXT NOT NULL, "
+        "attended INTEGER DEFAULT 0, "
+        "total INTEGER DEFAULT 0)"
+    )
+    conn.commit()
+    conn.close()
+
+init_attendance()
+
+@app.route("/attendance")
+@login_required
+def attendance():
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM subjects WHERE user_id = ? ORDER BY name",
+        (session["user_id"],),
+    ).fetchall()
+    conn.close()
+    subjects = []
+    for r in rows:
+        total, attended = r["total"], r["attended"]
+        percent = round(attended * 100 / total, 1) if total else 0
+        need = math.ceil(3 * total - 4 * attended) if total and percent < 75 else 0
+        can_skip = math.floor(4 * attended / 3 - total) if total and percent >= 75 else 0
+        subjects.append({
+            "id": r["id"], "name": r["name"], "attended": attended,
+            "total": total, "percent": percent,
+            "need": max(0, need), "can_skip": max(0, can_skip),
+        })
+    return render_template("attendance.html", subjects=subjects, username=session["username"])
+
+@app.route("/attendance/add", methods=["POST"])
+@login_required
+def add_subject():
+    name = request.form["name"].strip()
+    if name:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO subjects (user_id, name) VALUES (?, ?)",
+            (session["user_id"], name),
+        )
+        conn.commit()
+        conn.close()
+    return redirect("/attendance")
+
+@app.route("/attendance/mark/<int:subject_id>/<status>")
+@login_required
+def mark(subject_id, status):
+    conn = get_db()
+    if status == "present":
+        conn.execute(
+            "UPDATE subjects SET attended = attended + 1, total = total + 1 "
+            "WHERE id = ? AND user_id = ?",
+            (subject_id, session["user_id"]),
+        )
+    elif status == "absent":
+        conn.execute(
+            "UPDATE subjects SET total = total + 1 WHERE id = ? AND user_id = ?",
+            (subject_id, session["user_id"]),
+        )
+    conn.commit()
+    conn.close()
+    return redirect("/attendance")
+
+@app.route("/attendance/delete/<int:subject_id>")
+@login_required
+def delete_subject(subject_id):
+    conn = get_db()
+    conn.execute(
+        "DELETE FROM subjects WHERE id = ? AND user_id = ?",
+        (subject_id, session["user_id"]),
+    )
+    conn.commit()
+    conn.close()
+    return redirect("/attendance")
+
 if __name__ == "__main__":
     app.run(debug=True)
