@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from datetime import date
 from functools import wraps
@@ -5,10 +6,12 @@ from flask import Flask, render_template, request, redirect, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = "change-this-to-any-long-random-text"
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-key")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "tasks.db")
 
 def get_db():
-    conn = sqlite3.connect("tasks.db")
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
