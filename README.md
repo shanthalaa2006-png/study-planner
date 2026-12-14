@@ -17,10 +17,14 @@ Built with **Python (Flask)**, **SQLite**, **HTML** and **CSS**.
 ![Attendance](screenshots/attendance.png)
 ![Marks](screenshots/marks.png)
 
-## How to run
-1. Install dependencies: `py -m pip install -r requirements.txt`
-2. Run the app: `py app.py`
-3. Open http://127.0.0.1:5000
+## How to run on your computer
+1. Install Python from python.org
+2. Download this repo and open a terminal in its folder
+3. Install Flask: `py -m pip install -r requirements.txt`
+4. Start the app: `py app.py`
+5. Then open this address in your browser: `http://127.0.0.1:5000`
+
+Create an account on the Register page to start using the app.
 
 ## What I learned
 - Building routes and templates with Flask
