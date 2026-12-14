@@ -321,5 +321,50 @@ def delete_mark(mark_id):
     conn.close()
     return redirect("/marks")
 
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    uid = session["user_id"]
+    today = date.today().isoformat()
+    conn = get_db()
+    pending = conn.execute(
+        "SELECT COUNT(*) FROM tasks WHERE user_id = ? AND done = 0", (uid,)
+    ).fetchone()[0]
+    overdue = conn.execute(
+        "SELECT COUNT(*) FROM tasks WHERE user_id = ? AND done = 0 "
+        "AND due_date IS NOT NULL AND due_date < ?", (uid, today)
+    ).fetchone()[0]
+    upcoming = conn.execute(
+        "SELECT title, due_date FROM tasks WHERE user_id = ? AND done = 0 "
+        "AND due_date IS NOT NULL ORDER BY due_date LIMIT 3", (uid,)
+    ).fetchall()
+    subj = conn.execute(
+        "SELECT name, attended, total FROM subjects WHERE user_id = ?", (uid,)
+    ).fetchall()
+    m = conn.execute(
+        "SELECT SUM(scored), SUM(max_marks) FROM marks WHERE user_id = ?", (uid,)
+    ).fetchone()
+    conn.close()
+
+    att_attended = sum(s["attended"] for s in subj)
+    att_total = sum(s["total"] for s in subj)
+    att_percent = round(att_attended * 100 / att_total, 1) if att_total else None
+    low_subjects = [
+        s["name"] for s in subj
+        if s["total"] and s["attended"] * 100 / s["total"] < 75
+    ]
+    marks_percent = round(m[0] * 100 / m[1], 1) if m[1] else None
+
+    return render_template(
+        "dashboard.html",
+        username=session["username"],
+        pending=pending,
+        overdue=overdue,
+        upcoming=upcoming,
+        att_percent=att_percent,
+        low_subjects=low_subjects,
+        marks_percent=marks_percent,
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)

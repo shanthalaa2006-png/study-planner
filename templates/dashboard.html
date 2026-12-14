@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard - Study Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span>👋 Hi, {{ username }}</span>
+      <span>
+        <a class="btn done-btn" href="/">Tasks</a>
+        <a class="btn done-btn" href="/attendance">Attendance</a>
+        <a class="btn done-btn" href="/marks">Marks</a>
+        <a class="btn delete-btn" href="/logout">Logout</a>
+      </span>
+    </div>
+
+    <h1>🏠 Dashboard</h1>
+    <p class="subtitle">Your study life at a glance.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="num">{{ pending }}</div>
+        <div class="label">Pending tasks</div>
+      </div>
+      <div class="stat {% if overdue %}bad{% endif %}">
+        <div class="num">{{ overdue }}</div>
+        <div class="label">Overdue</div>
+      </div>
+      <div class="stat {% if att_percent is not none and att_percent < 75 %}bad{% endif %}">
+        <div class="num">{% if att_percent is not none %}{{ att_percent }}%{% else %}-{% endif %}</div>
+        <div class="label">Attendance</div>
+      </div>
+      <div class="stat">
+        <div class="num">{% if marks_percent is not none %}{{ marks_percent }}%{% else %}-{% endif %}</div>
+        <div class="label">Marks</div>
+      </div>
+    </div>
+
+    {% if low_subjects %}
+    <div class="flash">⚠️ Low attendance in: {{ low_subjects|join(", ") }}</div>
+    {% endif %}
+
+    <h3>Next deadlines</h3>
+    {% for t in upcoming %}
+      <div class="entry"><span>{{ t.title }}</span><span>{{ t.due_date }}</span></div>
+    {% else %}
+      <p class="empty">No upcoming deadlines.</p>
+    {% endfor %}
+  </div>
+</body>
+</html>

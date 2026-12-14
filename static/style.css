@@ -254,3 +254,33 @@ h1 {
   border-top: 1px solid #e5e7eb;
   font-size: 15px;
 }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stat {
+  background: #eff6ff;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+
+.stat.bad { background: #fef2f2; }
+.stat.bad .num { color: #dc2626; }
+
+.stat .num {
+  font-size: 30px;
+  font-weight: bold;
+  color: #2563eb;
+}
+
+.stat .label {
+  color: #6b7280;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+h3 { margin-top: 24px; color: #374151; }
